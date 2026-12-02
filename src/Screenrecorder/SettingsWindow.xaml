@@ -71,6 +71,24 @@
                 <TextBlock Text="{x:Static res:Strings.FpsHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
                 <CheckBox x:Name="ShowCursorBox" Content="{x:Static res:Strings.ShowCursor}" Margin="0,24,0,0" />
                 <CheckBox x:Name="CountdownBox" Content="{x:Static res:Strings.Countdown}" Margin="0,8,0,0" />
+                <CheckBox x:Name="ClickHighlightBox" Content="{x:Static res:Strings.ClickHighlight}" Margin="0,8,0,0" />
+                <StackPanel Margin="24,8,0,0" IsEnabled="{Binding IsChecked, ElementName=ClickHighlightBox}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{x:Static res:Strings.ClickColor}" Width="206" VerticalAlignment="Center" />
+                        <Button x:Name="ClickColorButton" Width="100" Height="28" Click="ClickColor_Click" Style="{StaticResource ActionButton}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="{x:Static res:Strings.ClickSize}" Width="206" VerticalAlignment="Center" />
+                        <TextBox x:Name="ClickSizeBox" Width="100" />
+                        <TextBlock Text="px" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="{x:Static res:Strings.ClickDuration}" Width="206" VerticalAlignment="Center" />
+                        <TextBox x:Name="ClickDurationBox" Width="100" />
+                        <TextBlock Text="ms" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{x:Static res:Strings.ClickHighlightHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+                </StackPanel>
                 <TextBlock Text="{x:Static res:Strings.AutoStop}" Style="{StaticResource Header}" Margin="0,24,0,8" />
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{x:Static res:Strings.LimitMinutes}" Width="230" VerticalAlignment="Center" />

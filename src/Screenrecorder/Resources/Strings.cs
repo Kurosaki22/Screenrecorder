@@ -94,6 +94,12 @@ public static class Strings
     public static string WindowGone => Get();
     public static string WaitingForWindow => Get();
     public static string Countdown => Get();
+    public static string ClickHighlight => Get();
+    public static string ClickColor => Get();
+    public static string ClickSize => Get();
+    public static string ClickDuration => Get();
+    public static string ClickHighlightHint => Get();
+    public static string InvalidClickHighlight => Get();
     public static string AutoStop => Get();
     public static string LimitMinutes => Get();
     public static string LimitMb => Get();

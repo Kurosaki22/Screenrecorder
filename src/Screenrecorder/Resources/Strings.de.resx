@@ -88,6 +88,12 @@
   <data name="WindowGone" xml:space="preserve"><value>Das gewählte Fenster existiert nicht mehr. Bitte über Bereich › Fenster aufnehmen neu auswählen.</value></data>
   <data name="WaitingForWindow" xml:space="preserve"><value>Warte auf Bild – Maus über das Fenster bewegen</value></data>
   <data name="Countdown" xml:space="preserve"><value>Countdown vor der Aufnahme (3 s)</value></data>
+  <data name="ClickHighlight" xml:space="preserve"><value>Mausklicks hervorheben</value></data>
+  <data name="ClickColor" xml:space="preserve"><value>Farbe</value></data>
+  <data name="ClickSize" xml:space="preserve"><value>Größe</value></data>
+  <data name="ClickDuration" xml:space="preserve"><value>Ausblendzeit</value></data>
+  <data name="ClickHighlightHint" xml:space="preserve"><value>Zeichnet einen Ring um den Mauszeiger, solange eine Maustaste gedrückt ist. Bei der Aufnahme eines einzelnen Fensters nicht sichtbar.</value></data>
+  <data name="InvalidClickHighlight" xml:space="preserve"><value>Klick-Hervorhebung: Größe muss 16–200 px und Ausblendzeit 100–3000 ms sein.</value></data>
   <data name="AutoStop" xml:space="preserve"><value>Automatisch stoppen</value></data>
   <data name="LimitMinutes" xml:space="preserve"><value>nach Minuten (0 = aus):</value></data>
   <data name="LimitMb" xml:space="preserve"><value>bei Dateigröße in MB (0 = aus):</value></data>

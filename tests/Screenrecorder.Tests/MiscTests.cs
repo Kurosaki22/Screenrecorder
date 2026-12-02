@@ -30,6 +30,31 @@ public class EncodersTests
     }
 }
 
+public class ClickHighlightSettingsTests
+{
+    [Theory]
+    [InlineData("#FFD60A", true)]
+    [InlineData("red", true)]
+    [InlineData("nonsense", false)]
+    [InlineData("", false)]
+    public void Parses_colors(string text, bool ok) => Assert.Equal(ok, Settings.TryParseColor(text, out _));
+
+    [Theory]
+    [InlineData("16", true)]
+    [InlineData("200", true)]
+    [InlineData("15", false)]
+    [InlineData("201", false)]
+    [InlineData("x", false)]
+    public void Click_size_is_bounded(string text, bool ok) => Assert.Equal(ok, Settings.TryParseClickSize(text, out _));
+
+    [Theory]
+    [InlineData("100", true)]
+    [InlineData("3000", true)]
+    [InlineData("99", false)]
+    [InlineData("3001", false)]
+    public void Click_duration_is_bounded(string text, bool ok) => Assert.Equal(ok, Settings.TryParseClickDuration(text, out _));
+}
+
 public class AudioPipeWriterTests
 {
     [Fact]

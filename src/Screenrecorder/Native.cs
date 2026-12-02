@@ -39,6 +39,19 @@ public static class Native
     /// <summary>Hides the window from every screen capture (Desktop Duplication, GDI, Graphics Capture). Windows 10 2004+.</summary>
     public static bool ExcludeFromCapture(IntPtr hwnd) => SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
+    [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vk);
+
+    /// <summary>Lets mouse input fall through the window and keeps it from taking focus.</summary>
+    public static void MakeClickThrough(IntPtr hwnd)
+    {
+        const int GWL_EXSTYLE = -20;
+        const long WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+        var style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, (IntPtr)(style | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE));
+    }
+
     /// <summary>Work area (monitor minus taskbar) of the monitor that holds most of the rectangle.</summary>
     public static PixelRect WorkAreaFor(PixelRect r)
     {
