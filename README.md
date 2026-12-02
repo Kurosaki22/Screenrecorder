@@ -47,6 +47,7 @@ It is a single `.exe`, needs no installer, and finds a working encoder on its ow
 | **Screenshot** | PNG to the output folder and the clipboard. |
 | **Crash-safe** | The MP4 is written in fragments; after a crash everything except the last ~2 s stays playable. Free disk space is checked before and during recording. |
 | **Limits and countdown** | Optional 3-2-1 countdown, automatic stop after X minutes or X MB. |
+| **Click highlight** | Optional ring around the pointer while a mouse button is held; color, size and fade-out time are configurable. Not shown when recording a single window. |
 | **While recording** | Elapsed time and file size in the window and title bar. A small control bar (time, size, pause, stop) sits at the corner of the frame and is never recorded. The frame is red while recording and orange while paused. |
 | **Tray and notices** | Tray icon with a menu and a Windows notification after every recording or screenshot; a click opens the folder with the file selected. |
 | **Global hotkeys** | Defaults: `F2` start/stop, `F3` pause/resume, `F4` select area, `F8` screenshot. Configurable in Settings; the current key is shown under each button. |

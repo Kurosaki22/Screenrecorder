@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     bool gpuCapture = true; // a D3D11 device exists; false in VMs/remote sessions, where only gdigrab works
     bool graphicsCapture; // gfxcapture usable: smoother than ddagrab and works on every GPU's monitor
     RecordingSession? session;
+    ClickHighlighter? highlighter;
     bool busy, minimizedForRecording;
     long captureWindow; // HWND for AreaMode.Window; only valid for this run of the app
     CancellationTokenSource? countdown;
@@ -334,9 +335,16 @@ public partial class MainWindow : Window
         {
             UpdatePauseUi();
             statusTimer.Start();
+            if (settings.ClickHighlight)
+            {
+                highlighter = new ClickHighlighter(settings);
+                highlighter.Start();
+            }
         }
         else
         {
+            highlighter?.Stop();
+            highlighter = null;
             statusTimer.Stop();
             miniBar.Hide();
             Title = "Screenrecorder";

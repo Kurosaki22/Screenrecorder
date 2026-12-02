@@ -88,6 +88,12 @@
   <data name="WindowGone" xml:space="preserve"><value>The selected window no longer exists. Please choose it again via Area › Record a window.</value></data>
   <data name="WaitingForWindow" xml:space="preserve"><value>Waiting for a picture – move the mouse over the window</value></data>
   <data name="Countdown" xml:space="preserve"><value>Countdown before recording (3 s)</value></data>
+  <data name="ClickHighlight" xml:space="preserve"><value>Highlight mouse clicks</value></data>
+  <data name="ClickColor" xml:space="preserve"><value>Color</value></data>
+  <data name="ClickSize" xml:space="preserve"><value>Size</value></data>
+  <data name="ClickDuration" xml:space="preserve"><value>Fade-out time</value></data>
+  <data name="ClickHighlightHint" xml:space="preserve"><value>Draws a ring around the pointer while a mouse button is held. Not visible when recording a single window.</value></data>
+  <data name="InvalidClickHighlight" xml:space="preserve"><value>Click highlight: size must be 16–200 px and fade-out time 100–3000 ms.</value></data>
   <data name="AutoStop" xml:space="preserve"><value>Stop automatically</value></data>
   <data name="LimitMinutes" xml:space="preserve"><value>after minutes (0 = off):</value></data>
   <data name="LimitMb" xml:space="preserve"><value>at file size in MB (0 = off):</value></data>

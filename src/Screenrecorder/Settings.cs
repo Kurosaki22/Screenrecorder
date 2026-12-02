@@ -25,6 +25,11 @@ public sealed class Settings
     /// <summary>1 = smallest file … 100 = best quality; see VideoEncoder.QualityArgs.</summary>
     public int Quality { get; set; } = 80;
     public bool ShowCursor { get; set; } = true;
+    /// <summary>Ring around the mouse while a button is held, so viewers see where is clicked.</summary>
+    public bool ClickHighlight { get; set; }
+    public string ClickColor { get; set; } = "#FFD60A";
+    public int ClickSize { get; set; } = 48;
+    public int ClickDurationMs { get; set; } = 400;
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public string HotkeyRecord { get; set; } = "F2";
     public string HotkeyPause { get; set; } = "F3";
@@ -72,6 +77,27 @@ public sealed class Settings
 
     public static bool TryParseFps(string text, out int fps) =>
         int.TryParse(text.Trim(), out fps) && fps is >= 1 and <= 240;
+
+    public static bool TryParseClickSize(string text, out int px) =>
+        int.TryParse(text.Trim(), out px) && px is >= 16 and <= 200;
+
+    public static bool TryParseClickDuration(string text, out int ms) =>
+        int.TryParse(text.Trim(), out ms) && ms is >= 100 and <= 3000;
+
+    /// <summary>"#RRGGBB" (or any WPF colour string); hand-edited garbage gives false.</summary>
+    public static bool TryParseColor(string text, out System.Windows.Media.Color color)
+    {
+        try
+        {
+            color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(text);
+            return true;
+        }
+        catch (Exception e) when (e is FormatException or NotSupportedException or ArgumentNullException)
+        {
+            color = default;
+            return false;
+        }
+    }
 
     public static bool TryParseSize(string text, out int width, out int height)
     {

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Screenrecorder.Resources;
 
 namespace Screenrecorder;
@@ -13,6 +14,7 @@ public partial class SettingsWindow : Window
     static readonly (string code, string name)[] Languages = [("", Strings.LanguageSystem), ("de", "Deutsch"), ("en", "English")];
 
     public Settings Result { get; }
+    Color clickColor;
 
     public SettingsWindow(Settings copy, string? ffmpegPath)
     {
@@ -32,6 +34,10 @@ public partial class SettingsWindow : Window
         FpsBox.Text = s.Fps.ToString();
         ShowCursorBox.IsChecked = s.ShowCursor;
         CountdownBox.IsChecked = s.Countdown;
+        ClickHighlightBox.IsChecked = s.ClickHighlight;
+        SetClickColor(Settings.TryParseColor(s.ClickColor, out var c) ? c : Color.FromRgb(0xFF, 0xD6, 0x0A));
+        ClickSizeBox.Text = s.ClickSize.ToString();
+        ClickDurationBox.Text = s.ClickDurationMs.ToString();
         LimitMinutesBox.Text = s.LimitMinutes.ToString();
         LimitMbBox.Text = s.LimitMb.ToString();
         HotkeyRecordBox.Text = s.HotkeyRecord;
@@ -43,6 +49,22 @@ public partial class SettingsWindow : Window
         StartNumberBox.Text = s.NextNumber.ToString();
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Languages, l => l.code == s.Language));
         (s.Theme switch { ThemeChoice.Light => ThemeLight, ThemeChoice.Dark => ThemeDark, _ => ThemeSystem }).IsChecked = true;
+    }
+
+    void SetClickColor(Color c)
+    {
+        clickColor = c;
+        ClickColorButton.Background = new SolidColorBrush(c);
+    }
+
+    void ClickColor_Click(object sender, RoutedEventArgs e)
+    {
+        using var dialog = new System.Windows.Forms.ColorDialog
+        {
+            Color = System.Drawing.Color.FromArgb(clickColor.R, clickColor.G, clickColor.B), FullOpen = true,
+        };
+        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+            SetClickColor(Color.FromRgb(dialog.Color.R, dialog.Color.G, dialog.Color.B));
     }
 
     void Categories_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -124,6 +146,12 @@ public partial class SettingsWindow : Window
             Fail(0, Strings.InvalidLimit);
             return;
         }
+        if (!Settings.TryParseClickSize(ClickSizeBox.Text, out var clickSize)
+            || !Settings.TryParseClickDuration(ClickDurationBox.Text, out var clickDuration))
+        {
+            Fail(0, Strings.InvalidClickHighlight);
+            return;
+        }
         if (!int.TryParse(StartNumberBox.Text, out var number) || number < 0)
         {
             Fail(2, Strings.InvalidStartNumber);
@@ -143,6 +171,9 @@ public partial class SettingsWindow : Window
         Result.Fps = fps;
         Result.ShowCursor = ShowCursorBox.IsChecked == true;
         Result.Countdown = CountdownBox.IsChecked == true;
+        Result.ClickHighlight = ClickHighlightBox.IsChecked == true;
+        Result.ClickColor = $"#{clickColor.R:X2}{clickColor.G:X2}{clickColor.B:X2}";
+        (Result.ClickSize, Result.ClickDurationMs) = (clickSize, clickDuration);
         (Result.LimitMinutes, Result.LimitMb) = (limitMinutes, limitMb);
         (Result.HotkeyRecord, Result.HotkeyPause, Result.HotkeySelectArea, Result.HotkeyScreenshot) = (hotkeys[0], hotkeys[1], hotkeys[2], hotkeys[3]);
         Result.OutputFolder = OutputFolderBox.Text;
