@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de" class="p-grau">
+<meta charset="utf-8">
+<title>Screenrecorder – Graphit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root.light{color-scheme:light}
+:root{color-scheme:dark;--page:#0d0d0f;--stage:#34343b;--win1:#232327;--win2:#19191c;--low:#141416;--surface:#2a2a2f;--line:#ffffff1c;--ink:#ececef;--muted:#9d9da6;--on:#ececef;--onink:#141416;--rec:#e5484d;--rec2:#d13a40;--hover:#ffffff12}
+.light{--page:#e9e9ec;--stage:#cfcfd5;--win1:#ffffff;--win2:#f4f4f6;--low:#ececef;--surface:#e8e8ec;--line:#0000001f;--ink:#18181b;--muted:#5a5a64;--on:#222226;--onink:#ffffff;--rec:#d92632;--rec2:#c51f2a;--hover:#0000000d}
+body{background:var(--page);color:var(--ink);font:13px/1.35 "Segoe UI Variable Text","Segoe UI",sans-serif;padding:24px}
+main{max-width:860px;margin:0 auto}
+h2{font-size:18px;font-weight:600;margin:28px 0 4px}
+h3{font-size:14px;font-weight:600;margin:0 0 8px}
+.sub{color:var(--muted);margin-bottom:12px}
+.stage{background:var(--stage);border-radius:16px;padding:26px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;transition:filter .15s,background .15s}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+kbd{font:11px "Cascadia Mono",Consolas,monospace;opacity:.75}
+.win{background:linear-gradient(var(--win1),var(--win2));border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 50px #0007;overflow:hidden;max-width:100%}
+.title{padding:9px 14px 3px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rec);box-shadow:0 0 10px var(--rec);flex:none}
+#main[data-s=rec]{border-color:var(--rec);box-shadow:0 24px 50px #0007,0 0 32px #e5484d55}
+#main[data-s=pause]{border-color:#e4e4e8;box-shadow:0 24px 50px #0007,0 0 22px #ffffff2e}
+.seg:disabled{opacity:.35;cursor:default}
+#recbtn{min-width:140px;justify-content:center}
+#state{margin-right:10px}
+#main:not([data-s=idle]) #state{color:var(--ink);font-size:13px;font-weight:700}
+.bar{padding:8px 10px 10px;gap:4px;height:70px;flex-wrap:nowrap}
+.seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:52px;height:52px;padding:0 8px;border-radius:12px;font-size:11px;color:var(--muted)}
+.seg:hover{background:var(--hover)}
+.seg[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.seg.soft{background:var(--surface);color:var(--ink)}
+.seg[aria-haspopup] span::after{content:" ▾";font-size:12px}
+.sep{width:1px;background:var(--line);align-self:stretch;margin:8px 2px}
+.big{height:52px;padding:0 18px;border-radius:14px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(var(--rec),var(--rec2))}
+.info{font-size:11px;padding:7px 14px;background:var(--low);border-top:1px solid var(--line);color:var(--muted)}
+.pop{width:340px;padding:8px;border-radius:14px;background:var(--win1);border:1px solid var(--line);box-shadow:0 18px 40px #0008}
+.menu button{display:flex;width:100%;padding:8px 10px;border-radius:8px;text-align:left;gap:8px}
+.menu button:hover{background:var(--hover)}
+.menu button[aria-checked=true]::after{content:"✓";margin-left:auto}
+.menu hr,.pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu small{display:block;color:var(--muted);padding:6px 10px 2px}
+.src{padding:8px}
+.meter{height:6px;border-radius:3px;background:var(--low);margin:10px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .12s}
+input[type=range]{width:100%;accent-color:var(--on)}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--on)}
+input[type=text],select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.mini{border-radius:40px;padding:7px 8px 7px 16px;gap:8px;background:linear-gradient(#232327,#19191c);color:#ececef;border:1px solid #ffffff22;box-shadow:0 14px 30px #0008}
+.mini button{width:32px;height:30px;border-radius:9px;display:grid;place-items:center}
+.settings{width:780px;display:grid;grid-template-columns:190px 1fr;grid-template-rows:auto 420px auto}
+.settings>.title{grid-column:1/-1}
+nav{margin:10px 0 0 14px;padding:8px;border-radius:12px;background:var(--low);display:flex;flex-direction:column;gap:2px}
+nav button{text-align:left;padding:8px 12px;border-radius:8px;color:var(--muted)}
+nav button[aria-selected=true]{background:var(--surface);color:var(--ink)}
+.page{padding:12px 20px;overflow:auto}
+.page[hidden]{display:none}
+.page h3{margin-top:18px}.page h3:first-child{margin-top:0}
+.field{display:flex;align-items:center;gap:10px;margin:8px 0}
+.field>span:first-child{width:210px}
+label.field>span:first-child{width:auto}
+.field input[type=text]{width:100px}
+.field input.wide{flex:1;width:auto}
+.hint{color:var(--muted);margin:6px 0}
+.foot{grid-column:1/-1;padding:14px;display:flex;gap:8px}
+.btn{min-width:100px;height:32px;padding:0 16px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.btn.primary{background:var(--on);color:var(--onink)}
+.theme{position:fixed;top:12px;right:16px;z-index:9}
+:root:not(.light) .mini{background:linear-gradient(var(--win1),var(--win2))}
+#main,.preview{width:750px}
+.preview{pointer-events:none}
+.swatch{width:750px;max-width:100%;margin-top:8px}
+:root.p-grau:not(.light){--win1:#3a3a3e;--win2:#3a3a3e;--low:#313135;--surface:#48484d;--muted:#c6c6cc;--line:#ffffff24;--rec:#c93c42;--rec2:#c93c42;--ink:#ffffff;--on:#e4e4e8;--onink:#222226}
+.sw-grau{--win1:#3a3a3e;--win2:#3a3a3e;--low:#313135;--surface:#48484d;--muted:#c6c6cc;--line:#ffffff24;--rec:#c93c42;--rec2:#c93c42;--ink:#ffffff;--on:#e4e4e8;--onink:#222226;color:var(--ink)}
+:root.p-grau:not(.light) .seg[aria-pressed=true]{background:var(--surface);color:#fff;box-shadow:inset 0 -3px 0 #fff}
+.sw-grau .seg[aria-pressed=true]{background:var(--surface);color:#fff;box-shadow:inset 0 -3px 0 #fff}
+:root.p-rauch:not(.light){--win1:#2f3033;--win2:#2f3033;--low:#28292c;--surface:#3d3e42;--muted:#bcbdc2;--line:#ffffff1f;--rec:#c2434a;--rec2:#c2434a;--ink:#ffffff;--on:#e4e4e8;--onink:#222226}
+.sw-rauch{--win1:#2f3033;--win2:#2f3033;--low:#28292c;--surface:#3d3e42;--muted:#bcbdc2;--line:#ffffff1f;--rec:#c2434a;--rec2:#c2434a;--ink:#ffffff;--on:#e4e4e8;--onink:#222226;color:var(--ink)}
+:root.p-rauch:not(.light) .seg[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffffb0}
+:root.p-rauch:not(.light) .big{background:var(--surface);box-shadow:inset 0 0 0 1px #ffffff2e}
+:root.p-rauch:not(.light) #recbtn::before,:root.p-rauch:not(.light).preview .big::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff5a61}
+.sw-rauch .seg[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffffb0}
+.sw-rauch .big{background:var(--surface);box-shadow:inset 0 0 0 1px #ffffff2e}
+.sw-rauch #recbtn::before,.sw-rauch.preview .big::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff5a61}
+:root.p-schiefer:not(.light){--win1:#3d424a;--win2:#3d424a;--low:#343940;--surface:#4b515a;--muted:#cbd0d8;--line:#ffffff26;--rec:#c93c42;--rec2:#c93c42;--ink:#ffffff;--on:#e4e4e8;--onink:#222226}
+.sw-schiefer{--win1:#3d424a;--win2:#3d424a;--low:#343940;--surface:#4b515a;--muted:#cbd0d8;--line:#ffffff26;--rec:#c93c42;--rec2:#c93c42;--ink:#ffffff;--on:#e4e4e8;--onink:#222226;color:var(--ink)}
+:root.p-schiefer:not(.light) .seg[aria-pressed=true]{background:#ffffff26;color:#fff}
+.sw-schiefer .seg[aria-pressed=true]{background:#ffffff26;color:#fff}
+.mini .time{font-size:15px}.mini .size{color:#c6c6cc}
+.mini .mp{background:#ffffff1f}.mini .ms{background:#c93c42;color:#fff}
+.mini.m-a{gap:12px;padding:9px 10px 9px 20px}
+.m-a .time{font-size:20px}.m-a button{width:44px;height:38px;border-radius:12px}.m-a svg{width:20px;height:20px}
+.mini.m-b{gap:14px;padding:11px 12px 11px 24px}
+.m-b .dot{width:12px;height:12px}.m-b .time{font-size:28px}.m-b .size{font-size:14px}.m-b button{width:56px;height:48px;border-radius:15px}.m-b svg{width:24px;height:24px}
+.mini.m-c{gap:16px;padding:13px 14px 13px 28px}
+.m-c .dot{width:14px;height:14px}.m-c .time{font-size:34px}.m-c .size{font-size:15px}
+.mini.m-c button{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;height:56px;padding:0 22px;border-radius:17px;font-size:15px;font-weight:600}.m-c svg{width:24px;height:24px}
+.mb{--c:#e5484d;display:flex;align-items:center;gap:14px;height:72px;padding:0 12px;color:#fff;background:linear-gradient(#45454a,#333337);border:1px solid #ffffff2b;box-shadow:inset 0 1px 0 #ffffff1f,0 16px 34px #0008}
+.mb.paused{--c:#e4e4e8}
+.mb .t{display:flex;flex-direction:column;min-width:86px;line-height:1.1}
+.mb .time{font-size:27px;font-weight:600}
+.mb .size{font-size:12px;color:#c6c6cc;margin-top:3px}
+.mb button{width:48px;height:48px;display:grid;place-items:center;background:#ffffff1c}
+.mb button svg{width:22px;height:22px}
+.mb .mp svg,.mb .ms svg{fill:currentColor}
+.mb .ms{background:linear-gradient(#e0555a,#bd363c);box-shadow:0 4px 14px #c93c4266}
+.ring{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.ring i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);animation:pulse 1.4s ease-in-out infinite}
+.paused .ring i,.paused .eq i{animation:none}
+@keyframes pulse{50%{transform:scale(.65);opacity:.6}}
+.v1{border-radius:40px;padding-left:15px}
+.v1 button{border-radius:50%}
+.v1 .div{width:1px;height:36px;background:#ffffff24}
+.v2{border-radius:18px;padding:0 10px}
+.v2 .badge{align-self:stretch;margin:10px 0;width:58px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--c);color:#fff}
+.v2.paused .badge{color:#222226}
+.v2 .group{display:flex;gap:2px;border-radius:13px;overflow:hidden}
+.v2 .group button{width:54px;height:52px}
+.v3{border-radius:22px;padding-left:15px;border:1.5px solid var(--c);box-shadow:0 16px 34px #0008,0 0 22px color-mix(in srgb,var(--c) 40%,transparent)}
+.v3 button{border-radius:15px}
+.eq{display:flex;align-items:center;gap:3px;height:32px;margin-right:4px}
+.eq i{width:3px;height:100%;border-radius:2px;background:#ffffffb0;transform:scaleY(.25);animation:eq .9s ease-in-out infinite alternate}
+.paused .eq i{opacity:.35}
+@keyframes eq{to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.mb *{animation:none!important}}
+.mb.slim{height:46px;gap:8px;padding:0 5px;border-radius:13px}
+.slim .badge{margin:5px 0;width:36px;border-radius:9px;font-size:11px}
+.slim.paused .badge{letter-spacing:-2px}
+.slim .t{min-width:48px}
+.slim .time{font-size:16px}
+.slim .size{font-size:10px;margin-top:1px}
+.slim .group{border-radius:9px}
+.mb.slim .group button{width:34px;height:36px}
+.mb.slim button svg{width:17px;height:17px}
+.tiny .badge{width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.tiny.paused .badge{letter-spacing:0}
+.tiny .badge b{font-size:9px}
+.tiny .badge .time{font-size:15px;font-weight:700}
+.mb.slim{gap:14px;padding:0 6px}
+.slim .badge{width:46px}
+.slim .t{min-width:92px;align-items:center}
+.slim .time{font-size:18px}
+.slim .size{font-size:11px}
+.mb.slim .group button{width:46px}
+</style>
+
+<svg style="display:none">
+<symbol id="crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="vid" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-4v10l-6-4z"/></symbol>
+<symbol id="dir" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M3.5 15h5M9.5 8h5M15.5 13h5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<button class="btn theme" id="theme">Hell / Dunkel</button>
+<main>
+
+<h2>Farben für Dark Mode</h2><p class="sub">Heller, fast neutral, ruhigere Akzente. „Übernehmen“ färbt alle Fenster darunter um.</p>
+<div class="stage" id="gallery"></div>
+
+<h2>Hauptfenster</h2><p class="sub">Aufnehmen klickbar. ▾ = hier öffnet sich ein Untermenü. Ton und Mikro: Klick = an/aus.</p>
+<div class="stage">
+<div class="win" id="main" data-s="idle">
+  <div class="row title"><span class="dot"></span><span class="grow">Screenrecorder</span><span class="muted">–&nbsp;&nbsp;&nbsp;✕</span></div>
+  <div class="row bar">
+    <button class="seg" data-show="m-area" data-lock aria-haspopup="true"><svg><use href="#crop"/></svg><span>Bereich</span></button>
+    <button class="seg" data-toggle="sys" aria-pressed="true"><svg><use href="#vol"/></svg><span>Ton</span></button>
+    <button class="seg" data-toggle="mic" aria-pressed="false"><svg><use href="#mic"/></svg><span>Mikro</span></button>
+    <button class="seg" data-show="mixer" aria-haspopup="true"><svg><use href="#sliders"/></svg><span>Pegel</span></button>
+    <button class="seg" data-show="m-video" data-lock aria-haspopup="true"><svg><use href="#vid"/></svg><span>Video</span></button>
+    <span class="sep"></span>
+    <button class="seg"><svg><use href="#cam"/></svg><span>Bild</span></button>
+    <button class="seg" data-act="pause" disabled><svg><use id="pi" href="#pause"/></svg><span id="pl">Pause</span></button>
+    <button class="seg"><svg><use href="#dir"/></svg><span>Öffnen</span></button>
+    <button class="seg" data-show="settings" data-lock><svg><use href="#gear"/></svg><span>Einstellungen</span></button>
+    <span class="grow"></span>
+    <button class="big" data-act="rec" id="recbtn">Aufnehmen <kbd>F2</kbd></button>
+  </div>
+  <div class="row info mono"><span id="state">bereit</span><span class="grow" id="areatext">Bereich · 1920×1080</span><span id="videotext">60 fps · h264_nvenc</span></div>
+</div>
+</div>
+
+<h2>Aufklapper</h2><p class="sub">Erscheinen unter dem jeweiligen Knopf.</p>
+<div class="stage" style="flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:center">
+  <div class="pop" id="mixer">
+    <div class="src"><label class="row"><input type="checkbox" data-src="sys" checked><span class="grow">Systemsound aufnehmen</span><span class="muted mono db">0,0 dB</span></label><div class="meter"><i data-meter="sys"></i></div><input type="range" min="-40" max="12" step="0.5" value="0" aria-label="Lautstärke Systemsound"></div>
+    <hr>
+    <div class="src"><label class="row"><input type="checkbox" data-src="mic"><span class="grow">Mikrofon aufnehmen</span><span class="muted mono db">0,0 dB</span></label><div class="meter"><i data-meter="mic"></i></div><input type="range" min="-40" max="12" step="0.5" value="0" aria-label="Lautstärke Mikrofon"></div>
+  </div>
+  <div class="pop menu" id="m-area" style="width:270px">
+    <button data-pick="area" role="menuitemradio" aria-checked="true">Bereich · 1920×1080</button>
+    <button data-pick="area" role="menuitemradio">Bereich · 1280×720</button>
+    <button data-pick="area" role="menuitemradio">Hauptbildschirm</button>
+    <button data-pick="area" role="menuitemradio">Zweiter Bildschirm</button>
+    <button data-pick="area" role="menuitemradio">Ganzer Bildschirm (alle Monitore)</button>
+    <button data-pick="area" role="menuitemradio">Fenster aufnehmen…</button>
+    <hr><button>Bereich auswählen… <kbd style="margin-left:auto">F4</kbd></button><button>Größe anpassen…</button><button>Aktuelle Größe zur Liste hinzufügen</button><button>Aufnahmebereichsliste bearbeiten…</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="pop menu" id="m-video" style="width:230px">
+      <small>H.264</small><button data-pick="video" role="menuitemradio" aria-checked="true">h264_nvenc</button><button data-pick="video" role="menuitemradio">h264_mf</button>
+      <small>H.265</small><button data-pick="video" role="menuitemradio">hevc_nvenc</button>
+      <small>AV1</small><button data-pick="video" role="menuitemradio">libsvtav1</button>
+    </div>
+  </div>
+</div>
+
+<h2>Mini-Leiste</h2><p class="sub">Variante A. Links Aufnahme, rechts Pause. <span class="mono" data-w="a"></span></p>
+<div class="stage"><div class="row" data-row="a" style="flex-wrap:wrap;justify-content:center;gap:18px"><div class="mb v2 slim"><span class="badge mono">REC</span><div class="t"><span class="mono time">00:00:00</span><span class="mono size">0,0 MB</span></div><span class="group"><button class="mp" aria-label="Pause (F3)"><svg><use href="#pause"/></svg></button><button class="ms" aria-label="Stopp (F2)"><svg><use href="#stop"/></svg></button></span></div><div class="mb v2 slim paused"><span class="badge mono">❚❚</span><div class="t"><span class="mono time">00:00:00</span><span class="mono size">0,0 MB</span></div><span class="group"><button class="mp" aria-label="Weiter (F3)"><svg><use href="#play"/></svg></button><button class="ms" aria-label="Stopp (F2)"><svg><use href="#stop"/></svg></button></span></div></div></div>
+
+<h2>Einstellungen</h2><p class="sub">Kategorien links klickbar.</p>
+<div class="stage">
+<div class="win settings" id="settings">
+  <div class="row title"><span class="grow">Einstellungen</span><span class="muted">✕</span></div>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true">Aufnahme</button><button role="tab" aria-selected="false">Hotkeys</button><button role="tab" aria-selected="false">Ausgabe</button><button role="tab" aria-selected="false">Darstellung</button><button role="tab" aria-selected="false">Info</button>
+  </nav>
+  <div class="page">
+    <h3>Qualität</h3>
+    <div class="row"><input type="range" min="1" max="100" value="80" aria-label="Qualität" oninput="this.nextElementSibling.textContent=this.value+' %'"><span class="mono" style="width:48px;text-align:right">80 %</span></div>
+    <div class="row muted" style="padding-right:56px"><span class="grow">Kleinere Datei</span><span>Bessere Qualität</span></div>
+    <p class="hint">Gilt für alle Codecs. Niedrigere Werte machen die Datei deutlich kleiner, das Bild wird dabei unschärfer.</p>
+    <h3>Bildrate (fps)</h3>
+    <select aria-label="Bildrate"><option>30</option><option selected>60</option><option>120</option></select>
+    <p class="hint">1 bis 240. Mehr als die Bildwiederholrate des Monitors bringt nichts.</p>
+    <label class="field"><input type="checkbox" checked><span>Mauszeiger aufnehmen</span></label>
+    <label class="field"><input type="checkbox"><span>Countdown vor der Aufnahme (3 s)</span></label>
+    <label class="field"><input type="checkbox"><span>Mausklicks hervorheben</span></label>
+    <div style="margin-left:26px">
+      <div class="field"><span>Farbe</span><button class="btn row"><i style="width:14px;height:14px;border-radius:50%;background:#FFD60A"></i>#FFD60A</button></div>
+      <div class="field"><span>Größe</span><input type="text" value="48" aria-label="Größe"><span class="muted">px</span></div>
+      <div class="field"><span>Ausblendzeit</span><input type="text" value="400" aria-label="Ausblendzeit"><span class="muted">ms</span></div>
+      <p class="hint">Zeichnet einen Ring um den Mauszeiger, solange eine Maustaste gedrückt ist.</p>
+    </div>
+    <h3>Automatisch stoppen</h3>
+    <div class="field"><span>nach Minuten (0 = aus):</span><input type="text" value="0" aria-label="Minuten"><span class="muted">min</span></div>
+    <div class="field"><span>bei Dateigröße in MB (0 = aus):</span><input type="text" value="0" aria-label="Megabyte"><span class="muted">MB</span></div>
+  </div>
+  <div class="page" hidden>
+    <h3>Hotkeys</h3>
+    <div class="field"><span>Aufnahme starten / stoppen</span><input type="text" value="F2" readonly aria-label="Hotkey Aufnahme"></div>
+    <div class="field"><span>Aufnahme pausieren / fortsetzen</span><input type="text" value="F3" readonly aria-label="Hotkey Pause"></div>
+    <div class="field"><span>Bereich auswählen</span><input type="text" value="F4" readonly aria-label="Hotkey Bereich"></div>
+    <div class="field"><span>Screenshot aufnehmen</span><input type="text" value="F8" readonly aria-label="Hotkey Screenshot"></div>
+    <p class="hint">In ein Feld klicken und die gewünschte Taste drücken (optional mit Strg, Alt, Umschalt). Entf oder Rücktaste entfernt das Kürzel.</p>
+  </div>
+  <div class="page" hidden>
+    <p>Ausgabepfad:</p><div class="field"><input class="wide" type="text" value="C:\Users\…\Videos\Screenrecorder" aria-label="Ausgabepfad"><button class="btn" style="min-width:44px">…</button></div>
+    <p>Dateiname:</p><div class="field"><input class="wide" type="text" value="Aufnahme_<YYYY>_<MM>_<DD>_<HH>_<NN>_<SS>" aria-label="Dateiname"><button class="btn" style="min-width:44px">…</button></div>
+    <div class="field"><span>Startnummer für &lt;Nr&gt;:</span><input type="text" value="1" aria-label="Startnummer"></div>
+    <p class="hint">Dateiname: Aufnahme_2026_12_16_14_30_00.mp4</p>
+  </div>
+  <div class="page" hidden>
+    <h3>Sprache</h3><select aria-label="Sprache"><option>Windows-Einstellung</option><option>Deutsch</option><option>English</option></select>
+    <p class="hint">Die Sprache wird nach einem Neustart der App übernommen.</p>
+    <h3>Farbschema</h3>
+    <label class="field"><input type="radio" name="t" checked><span>Windows-Einstellung</span></label><label class="field"><input type="radio" name="t"><span>Hell</span></label><label class="field"><input type="radio" name="t"><span>Dunkel</span></label>
+  </div>
+  <div class="page" hidden>
+    <h3>Screenrecorder</h3><p>Version 0.5.0</p><p class="hint">Verwendetes FFmpeg: ffmpeg.exe</p>
+    <div class="mono muted" style="background:var(--surface);border-radius:8px;padding:10px;font-size:12px">Lizenztext …</div>
+  </div>
+  <div class="foot"><button class="btn">Zurücksetzen</button><span class="grow"></span><button class="btn primary">OK</button><button class="btn">Abbrechen</button></div>
+</div>
+</div>
+</main>
+
+<script>
+const $$ = s => [...document.querySelectorAll(s)];
+const main = document.getElementById('main'), on = { sys: true, mic: false };
+let t = 0;
+
+[['grau','1 · Mittelgrau: aktiv = heller Grund mit weißem Strich'],['rauch','2 · Rauchgrau: aktiv = Umriss, Rot nur als Punkt'],['schiefer','3 · Schiefer: kühles Hellgrau, aktiv = weiche Füllung']].forEach(([id, name]) => {
+  const head = document.createElement('div');
+  head.className = 'row swatch';
+  head.innerHTML = `<strong class="grow">${name}</strong><button class="btn" data-palette="${id}">Übernehmen</button>`;
+  const win = main.cloneNode(true);
+  win.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  win.removeAttribute('id');
+  win.className = `win preview sw-${id}`;
+  win.inert = true;
+  document.getElementById('gallery').append(head, win);
+});
+
+function setSource(src, v) {
+  on[src] = v;
+  $$(`[data-toggle="${src}"]`).forEach(b => b.setAttribute('aria-pressed', v));
+  $$(`input[data-src="${src}"]`).forEach(c => c.checked = v);
+}
+function render() {
+  const s = Math.floor(t), pad = n => String(n).padStart(2, '0');
+  $$('.time').forEach(e => e.textContent = `${e.closest('.mb') ? '00:' : ''}${pad(Math.floor(s / 60))}:${pad(s % 60)}`);
+  $$('.size').forEach(e => e.textContent = (t * 0.44).toFixed(1).replace('.', ',') + ' MB');
+  const st = main.dataset.s, p = st === 'pause', rec = st !== 'idle';
+  document.getElementById('pl').textContent = p ? 'Weiter' : 'Pause';
+  document.getElementById('pi').setAttribute('href', p ? '#play' : '#pause');
+  $$('#main [data-lock]').forEach(b => b.disabled = rec);
+  $$('#main [data-act=pause]').forEach(b => b.disabled = !rec);
+  document.getElementById('recbtn').innerHTML = (rec ? 'Stopp' : 'Aufnehmen') + ' <kbd>F2</kbd>';
+  document.getElementById('state').textContent = !rec ? 'bereit'
+    : `${p ? 'PAUSE' : 'REC'} ${$$('.time')[0].textContent} · ${$$('.size')[0].textContent}`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.palette) {
+    const root = document.documentElement;
+    root.className = 'p-' + b.dataset.palette;
+    return;
+  }
+  if (b.id === 'theme') return document.documentElement.classList.toggle('light');
+  if (b.dataset.toggle) setSource(b.dataset.toggle, !on[b.dataset.toggle]);
+  if (b.dataset.show) {
+    const el = document.getElementById(b.dataset.show);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.animate([{ outline: '2px solid #ffffff' }, { outline: '2px solid transparent' }], 1600);
+  }
+  if (b.dataset.pick) {
+    $$(`[data-pick="${b.dataset.pick}"]`).forEach(x => x.setAttribute('aria-checked', x === b));
+    if (b.dataset.pick === 'area') document.getElementById('areatext').textContent = b.textContent;
+    else document.getElementById('videotext').textContent = '60 fps · ' + b.textContent;
+  }
+  const act = b.dataset.act;
+  if (act === 'rec') { main.dataset.s = main.dataset.s === 'idle' ? 'rec' : 'idle'; t = 0; }
+  if (act === 'pause') main.dataset.s = main.dataset.s === 'pause' ? 'rec' : 'pause';
+  if (act) render();
+  if (b.getAttribute('role') === 'tab') {
+    $$('[role=tab]').forEach((tab, i) => {
+      tab.setAttribute('aria-selected', tab === b);
+      $$('.page')[i].hidden = tab !== b;
+    });
+  }
+});
+$$('input[data-src]').forEach(c => c.addEventListener('change', () => setSource(c.dataset.src, c.checked)));
+$$('#mixer input[type=range]').forEach(r => r.addEventListener('input', () =>
+  r.closest('.src').querySelector('.db').textContent = Number(r.value).toFixed(1).replace('.', ',') + ' dB'));
+setInterval(() => {
+  $$('[data-meter]').forEach(m => m.style.width = on[m.dataset.meter] ? 25 + Math.random() * 45 + '%' : '0');
+  if (main.dataset.s === 'rec') { t += .12; render(); }
+}, 120);
+$$('[data-w]').forEach(e => e.textContent = '· ' + document.querySelector(`[data-row="${e.dataset.w}"] .mb`).offsetWidth + ' × 46 px');
+</script>
+</html>
