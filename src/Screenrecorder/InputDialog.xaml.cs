@@ -4,7 +4,11 @@ namespace Screenrecorder;
 
 public partial class InputDialog : Window
 {
-    InputDialog() => InitializeComponent();
+    InputDialog()
+    {
+        InitializeComponent();
+        SourceInitialized += (_, _) => App.PaintCaption(this);
+    }
 
     /// <summary>Returns the entered text, or null when cancelled.</summary>
     public static string? Ask(Window owner, string title, string prompt, string text, bool multiline = false)

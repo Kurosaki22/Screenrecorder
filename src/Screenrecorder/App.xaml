@@ -5,7 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Palette; App.ApplyTheme swaps this entry for Light.xaml -->
+                <!-- Palette; App.ApplyTheme replaces this entry (Dark/Light) -->
                 <ResourceDictionary Source="Themes/Dark.xaml" />
             </ResourceDictionary.MergedDictionaries>
 

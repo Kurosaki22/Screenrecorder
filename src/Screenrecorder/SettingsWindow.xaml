@@ -75,7 +75,7 @@
                 <StackPanel Margin="24,8,0,0" IsEnabled="{Binding IsChecked, ElementName=ClickHighlightBox}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{x:Static res:Strings.ClickColor}" Width="206" VerticalAlignment="Center" />
-                        <Button x:Name="ClickColorButton" Width="100" Height="28" Click="ClickColor_Click" Style="{StaticResource ActionButton}" />
+                        <Button x:Name="ClickColorButton" Height="28" Click="ClickColor_Click" Style="{StaticResource ActionButton}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock Text="{x:Static res:Strings.ClickSize}" Width="206" VerticalAlignment="Center" />

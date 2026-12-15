@@ -20,6 +20,7 @@ public partial class SettingsWindow : Window
     {
         Result = copy;
         InitializeComponent();
+        SourceInitialized += (_, _) => App.PaintCaption(this);
         foreach (var (_, name) in Languages) LanguageBox.Items.Add(name);
         foreach (var fps in Settings.FpsPresets) FpsBox.Items.Add(fps.ToString());
         VersionText.Text = string.Format(Strings.Version, typeof(App).Assembly.GetName().Version?.ToString(3));
@@ -54,7 +55,12 @@ public partial class SettingsWindow : Window
     void SetClickColor(Color c)
     {
         clickColor = c;
-        ClickColorButton.Background = new SolidColorBrush(c);
+        var swatch = new System.Windows.Shapes.Ellipse { Width = 14, Height = 14, Fill = new SolidColorBrush(c), Margin = new Thickness(0, 0, 8, 0) };
+        ClickColorButton.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { swatch, new TextBlock { Text = $"#{c.R:X2}{c.G:X2}{c.B:X2}" } },
+        };
     }
 
     void ClickColor_Click(object sender, RoutedEventArgs e)

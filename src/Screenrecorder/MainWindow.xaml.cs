@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         systemChannel = new AudioChannel(settings.SystemGainDb);
         micChannel = new AudioChannel(settings.MicGainDb);
         InitializeComponent();
+        SourceInitialized += (_, _) => App.PaintCaption(this);
         statusTimer.Tick += (_, _) => UpdateStatus();
         Loaded += OnLoaded;
 

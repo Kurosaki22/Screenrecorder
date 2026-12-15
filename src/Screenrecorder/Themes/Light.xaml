@@ -12,7 +12,31 @@
     <SolidColorBrush x:Key="OnInkBrush" Color="#F5F5F7" />
     <SolidColorBrush x:Key="RecordBrush" Color="#D1343A" />
     <SolidColorBrush x:Key="RecordTextBrush" Color="#C0262C" />
-    <SolidColorBrush x:Key="WarnBrush" Color="#B7791F" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#3F3F46" />
     <SolidColorBrush x:Key="HoverWashBrush" Color="#14000000" />
     <SolidColorBrush x:Key="PressWashBrush" Color="#26000000" />
+
+    <!-- Fluent overrides: neutral accent instead of the Windows accent colour, menus in window colour -->
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#222226" />
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#222226" />
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#222226" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFill" Color="#222226" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStroke" Color="#222226" />
+    <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="#222226" />
+    <SolidColorBrush x:Key="SliderThumbBackground" Color="#222226" />
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#222226" />
+    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="#222226" />
+    <SolidColorBrush x:Key="TextControlElevationBorderFocusedBrush" Color="#222226" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForeground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundPressed" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ContextMenuBackground" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="#D4D4DA" />
 </ResourceDictionary>
