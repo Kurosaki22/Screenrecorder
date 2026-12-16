@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace Screenrecorder.Tests;
@@ -34,5 +35,13 @@ public class UiTests
         Assert.Equal("#3A3A3E", Color("Dark", "GroundBrush"));
         Assert.Equal("#3A3A3E", Color("Dark", "ContextMenuBackground"));
         Assert.Equal("#E4E4E8", Color("Dark", "AccentFillColorDefaultBrush"));
+    }
+
+    [Fact]
+    public void Formats_time_and_size_like_the_bar_shows_them()
+    {
+        Assert.Equal("01:02:03", RecordingText.Time(new TimeSpan(1, 2, 3)));
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        Assert.Equal("0.9 MB", RecordingText.Size(943_718));
     }
 }

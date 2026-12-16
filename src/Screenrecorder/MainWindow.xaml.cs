@@ -381,16 +381,14 @@ public partial class MainWindow : Window
             ToggleRecording();
             return;
         }
-        var mb = session.BytesWritten / (1024.0 * 1024.0);
         var (dot, label) = session.IsPaused ? ("⏸ ", Strings.Paused) : ("● ", Strings.Recording);
-        var text = session.IsWaitingForFirstFrame && session.Elapsed > TimeSpan.FromSeconds(1)
-            ? Strings.WaitingForWindow
-            : $"{label} {session.Elapsed:hh\\:mm\\:ss} · {mb:0.0} MB";
+        var waiting = session.IsWaitingForFirstFrame && session.Elapsed > TimeSpan.FromSeconds(1) ? Strings.WaitingForWindow : null;
+        var text = waiting ?? $"{label} {RecordingText.Time(session.Elapsed)} · {RecordingText.Size(session.BytesWritten)}";
         Title = dot + text;
         StateValue.Text = text;
         StateValue.SetResourceReference(TextElement.ForegroundProperty, session.IsPaused ? "WarnBrush" : "RecordTextBrush");
         if (tray is not null) tray.Text = (dot + text)[..Math.Min(127, dot.Length + text.Length)]; // NotifyIcon allows 127 chars
-        miniBar.Update(text, session.IsPaused,
+        miniBar.Update(session.IsPaused, session.Elapsed, session.BytesWritten, waiting,
             WithHotkey(session.IsPaused ? Strings.Resume : Strings.Pause, PauseHotkey.Text), WithHotkey(Strings.Stop, RecordHotkey.Text));
     }
 

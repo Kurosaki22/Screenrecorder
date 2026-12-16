@@ -11,15 +11,17 @@
             <Setter Property="Foreground" Value="White" />
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="28" />
-            <Setter Property="Margin" Value="2,0,0,0" />
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="36" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="Transparent" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- Tag carries the corner radius; hover/pressed lighten on top of the button's own color -->
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding Tag}">
+                            <Border x:Name="Bg" Background="Transparent" CornerRadius="{TemplateBinding Tag}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -35,14 +37,24 @@
         </Style>
     </Window.Resources>
 
-    <Border x:Name="Panel" Background="#F0141416" BorderBrush="#FF2B2B30" BorderThickness="1" CornerRadius="8" Padding="10,3,4,3">
-        <StackPanel Orientation="Horizontal">
-            <TextBlock x:Name="StateGlyph" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"
-                       VerticalAlignment="Center" Margin="0,0,8,0" />
-            <TextBlock x:Name="StatusText" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"
-                       FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,6,0" />
-            <Button x:Name="PauseButton" Style="{StaticResource BarButton}" Click="Pause_Click" />
-            <Button x:Name="StopButton" Style="{StaticResource BarButton}" Content="&#xE71A;" Click="Stop_Click" />
+    <Border x:Name="Panel" Height="46" BorderBrush="#2BFFFFFF" BorderThickness="1" CornerRadius="13" Padding="6,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border x:Name="Badge" Width="46" Height="36" CornerRadius="9">
+                <TextBlock x:Name="BadgeText" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel MinWidth="92" Margin="14,0" VerticalAlignment="Center">
+                <TextBlock x:Name="TimeText" Foreground="White" FontFamily="Cascadia Mono, Consolas" FontSize="18"
+                           FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" />
+                <TextBlock x:Name="SizeText" Foreground="#C6C6CC" FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                           LineHeight="13" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" />
+                <TextBlock x:Name="WaitingText" Foreground="White" FontSize="12" HorizontalAlignment="Center" Visibility="Collapsed" />
+            </StackPanel>
+            <Button x:Name="PauseButton" Style="{StaticResource BarButton}" Background="#1CFFFFFF" Click="Pause_Click">
+                <Button.Tag><CornerRadius>9,0,0,9</CornerRadius></Button.Tag>
+            </Button>
+            <Button x:Name="StopButton" Style="{StaticResource BarButton}" Background="#C93C42" Content="&#xE71A;" Click="Stop_Click">
+                <Button.Tag><CornerRadius>0,9,9,0</CornerRadius></Button.Tag>
+            </Button>
         </StackPanel>
     </Border>
 </Window>

@@ -1,7 +1,10 @@
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Screenrecorder.Resources;
 
 namespace Screenrecorder;
 
@@ -9,11 +12,16 @@ namespace Screenrecorder;
 public partial class MiniBar : Window
 {
     const int GapPx = 6;
-    static readonly Brush RecordingBrush = new SolidColorBrush(Color.FromRgb(0xE5, 0x48, 0x4D));
-    static readonly Brush PausedBrush = new SolidColorBrush(Color.FromRgb(0xE8, 0xA9, 0x3A));
+    static readonly Brush RecordingBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0x3C, 0x42));
+    static readonly Brush PausedBrush = new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xE8));
+    static readonly Brush PausedGlyphBrush = new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x26));
+    static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
-    static readonly Brush[] HeartbeatBrushes =
-        [new SolidColorBrush(Color.FromArgb(0xF0, 0x14, 0x14, 0x16)), new SolidColorBrush(Color.FromArgb(0xF0, 0x14, 0x14, 0x17))];
+    // Top-to-bottom gradients that differ by one step in the bottom color only (see the heartbeat below).
+    static readonly Brush[] HeartbeatBrushes = [PanelBrush(0x37), PanelBrush(0x38)];
+
+    static Brush PanelBrush(byte bottomBlue) =>
+        new LinearGradientBrush(Color.FromRgb(0x45, 0x45, 0x4A), Color.FromRgb(0x33, 0x33, bottomBlue), 90);
 
     readonly DispatcherTimer heartbeat = new() { Interval = TimeSpan.FromMilliseconds(30) };
     int beat;
@@ -23,6 +31,7 @@ public partial class MiniBar : Window
     public MiniBar()
     {
         InitializeComponent();
+        Panel.Background = HeartbeatBrushes[0];
         SourceInitialized += (_, _) => Native.ExcludeFromCapture(new WindowInteropHelper(this).Handle);
         // Windows Graphics Capture only delivers frames when something on the monitor changes, so on an idle screen a
         // recording would neither start nor end on time. An invisible 1-step color flip of this bar (which is itself
@@ -31,14 +40,27 @@ public partial class MiniBar : Window
         IsVisibleChanged += (_, _) => heartbeat.IsEnabled = IsVisible;
     }
 
-    public void Update(string status, bool paused, string pauseTooltip, string stopTooltip)
+    /// <param name="waiting">Shown instead of time and size while there is no picture yet.</param>
+    public void Update(bool paused, TimeSpan elapsed, long bytes, string? waiting, string pauseTooltip, string stopTooltip)
     {
-        StatusText.Text = status;
-        StateGlyph.Text = paused ? "" : ""; // pause bars / filled dot
-        StateGlyph.Foreground = paused ? PausedBrush : RecordingBrush;
-        PauseButton.Content = paused ? "" : "";
+        Badge.Background = paused ? PausedBrush : RecordingBrush;
+        BadgeText.Text = paused ? "\uE769" : Strings.Recording;
+        BadgeText.Foreground = paused ? PausedGlyphBrush : Brushes.White;
+        BadgeText.FontSize = paused ? 14 : 11;
+        if (paused) BadgeText.FontFamily = IconFont;
+        else BadgeText.ClearValue(TextBlock.FontFamilyProperty);
+
+        TimeText.Text = RecordingText.Time(elapsed);
+        SizeText.Text = RecordingText.Size(bytes);
+        WaitingText.Text = waiting;
+        TimeText.Visibility = SizeText.Visibility = waiting is null ? Visibility.Visible : Visibility.Collapsed;
+        WaitingText.Visibility = waiting is null ? Visibility.Collapsed : Visibility.Visible;
+
+        PauseButton.Content = paused ? "\uE768" : "\uE769";
         PauseButton.ToolTip = pauseTooltip;
         StopButton.ToolTip = stopTooltip;
+        AutomationProperties.SetName(PauseButton, pauseTooltip);
+        AutomationProperties.SetName(StopButton, stopTooltip);
     }
 
     /// <summary>Shows the bar below-left of the anchor (screen pixels), or above/inside when there is no room.</summary>
