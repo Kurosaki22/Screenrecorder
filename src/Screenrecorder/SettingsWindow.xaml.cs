@@ -62,7 +62,7 @@ public partial class SettingsWindow : Window
             Orientation = Orientation.Horizontal,
             Children = { swatch, new TextBlock { Text = hex } },
         };
-        System.Windows.Automation.AutomationProperties.SetName(ClickColorButton, hex);
+        System.Windows.Automation.AutomationProperties.SetName(ClickColorButton, $"{Strings.ClickColor} {hex}");
     }
 
     void ClickColor_Click(object sender, RoutedEventArgs e)

@@ -60,14 +60,14 @@
                             <TextBlock Style="{StaticResource Label}"><Run Text="{x:Static res:Strings.Area}" /> ▾</TextBlock>
                         </StackPanel>
                     </Button>
-                    <ToggleButton x:Name="SoundToggle" Style="{StaticResource BarToggle}" Click="Source_Click"
+                    <ToggleButton x:Name="SoundToggle" Style="{StaticResource BarToggle}" Checked="Sound_Changed" Unchecked="Sound_Changed"
                             AutomationProperties.Name="{x:Static res:Strings.Sound}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource BarGlyph}" Text="&#xE767;" />
                             <TextBlock Text="{x:Static res:Strings.Sound}" Style="{StaticResource Label}" />
                         </StackPanel>
                     </ToggleButton>
-                    <ToggleButton x:Name="MicToggle" Style="{StaticResource BarToggle}" Click="Source_Click"
+                    <ToggleButton x:Name="MicToggle" Style="{StaticResource BarToggle}" Checked="Mic_Changed" Unchecked="Mic_Changed"
                             AutomationProperties.Name="{x:Static res:Strings.Mic}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource BarGlyph}" Text="&#xE720;" />

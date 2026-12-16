@@ -636,10 +636,26 @@ public partial class MainWindow : Window
 
     void Level_Click(object sender, RoutedEventArgs e) => MixerPopup.IsOpen = true;
 
-    void Source_Click(object sender, RoutedEventArgs e)
+    // Checked/Unchecked, not Click: UI Automation's Toggle() raises no Click. Each reads only its own toggle because
+    // RefreshReadout sets them one at a time; the early return also ends the echo from RefreshReadout.
+    void Sound_Changed(object sender, RoutedEventArgs e)
     {
-        settings.SystemAudio = SoundToggle.IsChecked == true;
-        settings.Microphone = MicToggle.IsChecked == true;
+        var on = SoundToggle.IsChecked == true;
+        if (settings.SystemAudio == on) return;
+        settings.SystemAudio = on;
+        ApplySources();
+    }
+
+    void Mic_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = MicToggle.IsChecked == true;
+        if (settings.Microphone == on) return;
+        settings.Microphone = on;
+        ApplySources();
+    }
+
+    void ApplySources()
+    {
         Mixer.SetSources(settings.SystemAudio, settings.Microphone);
         UpdateIdleMeter();
         RefreshReadout();

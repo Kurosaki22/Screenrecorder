@@ -42,7 +42,7 @@ It is a single `.exe`, needs no installer, and finds a working encoder on its ow
 | **Record a window** | Records one specific window, even if it is moved or covered. Windows delivers the first frame only once something changes; until then the control bar says "Waiting for a picture". |
 | **Video** | H.264, H.265 and AV1 via NVENC, Quick Sync, AMF, Windows Media Foundation, or SVT-AV1 on the CPU. Every encoder is test-encoded at startup; only what works on your machine is shown. |
 | **Sound** | System sound (WASAPI loopback) and microphone, mixed, stored as Opus. |
-| **Audio mixer** | On/off per source, level meter (green, yellow, red) and volume from −40 to **+12 dB (400 %)**. Adjustable while recording; double-click a slider to reset it. |
+| **Audio mixer** | On/off per source, level meter (neutral, amber, red) and volume from −40 to **+12 dB (400 %)**. Adjustable while recording; double-click a slider to reset it. |
 | **Pause** | Pause and resume; the result is still a single file. |
 | **Screenshot** | PNG to the output folder and the clipboard. |
 | **Crash-safe** | The MP4 is written in fragments; after a crash everything except the last ~2 s stays playable. Free disk space is checked before and during recording. |

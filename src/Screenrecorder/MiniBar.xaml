@@ -47,7 +47,8 @@
                            FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" />
                 <TextBlock x:Name="SizeText" Foreground="#C6C6CC" FontFamily="Cascadia Mono, Consolas" FontSize="11"
                            LineHeight="13" LineStackingStrategy="BlockLineHeight" HorizontalAlignment="Center" />
-                <TextBlock x:Name="WaitingText" Foreground="White" FontSize="12" HorizontalAlignment="Center" Visibility="Collapsed" />
+                <TextBlock x:Name="WaitingText" Foreground="White" FontSize="12" HorizontalAlignment="Center" Visibility="Collapsed"
+                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="180" />
             </StackPanel>
             <Button x:Name="PauseButton" Style="{StaticResource BarButton}" Background="#1CFFFFFF" Click="Pause_Click">
                 <Button.Tag><CornerRadius>9,0,0,9</CornerRadius></Button.Tag>

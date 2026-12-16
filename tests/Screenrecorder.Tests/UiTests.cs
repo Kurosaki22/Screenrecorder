@@ -42,8 +42,16 @@ public class UiTests
     public void Formats_time_and_size_like_the_bar_shows_them()
     {
         Assert.Equal("01:02:03", RecordingText.Time(new TimeSpan(1, 2, 3)));
-        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        Assert.Equal("0.9 MB", RecordingText.Size(943_718));
+        var culture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.Equal("0.9 MB", RecordingText.Size(943_718));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
     }
 
     static List<string> ResxKeys(string file) =>
