@@ -53,7 +53,7 @@
             <Button x:Name="PauseButton" Style="{StaticResource BarButton}" Background="#1CFFFFFF" Click="Pause_Click">
                 <Button.Tag><CornerRadius>9,0,0,9</CornerRadius></Button.Tag>
             </Button>
-            <Button x:Name="StopButton" Style="{StaticResource BarButton}" Background="#C93C42" Content="&#xE71A;" Click="Stop_Click">
+            <Button x:Name="StopButton" Style="{StaticResource BarButton}" Background="#C93C42" Content="&#xE73B;" Click="Stop_Click">
                 <Button.Tag><CornerRadius>0,9,9,0</CornerRadius></Button.Tag>
             </Button>
         </StackPanel>

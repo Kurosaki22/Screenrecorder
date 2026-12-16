@@ -17,6 +17,12 @@
             <Setter Property="Width" Value="66" />
             <Setter Property="Height" Value="52" />
             <Setter Property="Padding" Value="0" />
+            <Style.Triggers>
+                <!-- Cancels the 3 px bottom stroke of ToggleCell, so icon and label do not move up -->
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Padding" Value="0,3,0,0" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="BarGlyph" TargetType="TextBlock" BasedOn="{StaticResource Glyph}">
             <Setter Property="FontSize" Value="18" />

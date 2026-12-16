@@ -44,7 +44,7 @@ public partial class MiniBar : Window
     public void Update(bool paused, TimeSpan elapsed, long bytes, string? waiting, string pauseTooltip, string stopTooltip)
     {
         Badge.Background = paused ? PausedBrush : RecordingBrush;
-        BadgeText.Text = paused ? "\uE769" : Strings.Recording;
+        BadgeText.Text = paused ? "\uF8AE" : Strings.Recording;
         BadgeText.Foreground = paused ? PausedGlyphBrush : Brushes.White;
         BadgeText.FontSize = paused ? 14 : 11;
         if (paused) BadgeText.FontFamily = IconFont;
@@ -57,7 +57,7 @@ public partial class MiniBar : Window
         TimeText.Visibility = SizeText.Visibility = waiting is null ? Visibility.Visible : Visibility.Collapsed;
         WaitingText.Visibility = waiting is null ? Visibility.Collapsed : Visibility.Visible;
 
-        PauseButton.Content = paused ? "\uE768" : "\uE769";
+        PauseButton.Content = paused ? "\uF5B0" : "\uF8AE";
         PauseButton.ToolTip = pauseTooltip;
         StopButton.ToolTip = stopTooltip;
         AutomationProperties.SetName(PauseButton, pauseTooltip);
