@@ -404,7 +404,7 @@ public class TranslationTests
         try
         {
             CultureInfo.CurrentUICulture = new CultureInfo("de");
-            Assert.Equal("Aufnahme", Strings.Record);
+            Assert.Equal("Aufnehmen", Strings.Record);
             Assert.StartsWith("Aufnahme_<YYYY>", FileNamer.DefaultPattern);
             CultureInfo.CurrentUICulture = new CultureInfo("en");
             Assert.Equal("Record", Strings.Record);

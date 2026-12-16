@@ -49,6 +49,7 @@ public partial class MiniBar : Window
         BadgeText.FontSize = paused ? 14 : 11;
         if (paused) BadgeText.FontFamily = IconFont;
         else BadgeText.ClearValue(TextBlock.FontFamilyProperty);
+        AutomationProperties.SetName(BadgeText, paused ? Strings.Paused : Strings.Recording);
 
         TimeText.Text = RecordingText.Time(elapsed);
         SizeText.Text = RecordingText.Size(bytes);

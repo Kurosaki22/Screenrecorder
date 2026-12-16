@@ -56,11 +56,13 @@ public partial class SettingsWindow : Window
     {
         clickColor = c;
         var swatch = new System.Windows.Shapes.Ellipse { Width = 14, Height = 14, Fill = new SolidColorBrush(c), Margin = new Thickness(0, 0, 8, 0) };
+        var hex = $"#{c.R:X2}{c.G:X2}{c.B:X2}";
         ClickColorButton.Content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Children = { swatch, new TextBlock { Text = $"#{c.R:X2}{c.G:X2}{c.B:X2}" } },
+            Children = { swatch, new TextBlock { Text = hex } },
         };
+        System.Windows.Automation.AutomationProperties.SetName(ClickColorButton, hex);
     }
 
     void ClickColor_Click(object sender, RoutedEventArgs e)

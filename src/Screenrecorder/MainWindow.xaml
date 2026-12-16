@@ -96,7 +96,7 @@
                             <TextBlock Text="{x:Static res:Strings.Screenshot}" Style="{StaticResource Label}" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="PauseButton" Style="{StaticResource BarCell}" Click="Pause_Click" IsEnabled="False"
+                    <Button x:Name="PauseButton" ToolTipService.ShowOnDisabled="True" Style="{StaticResource BarCell}" Click="Pause_Click" IsEnabled="False"
                             AutomationProperties.Name="{x:Static res:Strings.Pause}">
                         <StackPanel>
                             <TextBlock x:Name="PauseGlyph" Style="{StaticResource BarGlyph}" Text="&#xE769;" />

@@ -84,6 +84,7 @@ public partial class MainWindow : Window
         frame.Region = OnScreen(settings.Region);
         if (settings.Area == AreaMode.Window) settings.Area = AreaMode.Region; // the window handle doesn't survive a restart
         ApplyAreaMode();
+        RefreshReadout();
         miniBar.PauseClicked += TogglePause;
         miniBar.StopClicked += ToggleRecording;
         CreateTray();
@@ -407,6 +408,7 @@ public partial class MainWindow : Window
         RecordButton.ToolTip = WithHotkey(RecordText.Text, RecordHotkey.Text);
         AutomationProperties.SetName(PauseButton, PauseText.Text);
         AutomationProperties.SetName(RecordButton, RecordText.Text);
+        RecordHotkey.Visibility = RecordHotkey.Text == "" ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Why the running recording must stop now: drive nearly full, or a time/size limit reached.</summary>
