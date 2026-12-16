@@ -1,5 +1,6 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Xml.Linq;
+using Screenrecorder.Resources;
 
 namespace Screenrecorder.Tests;
 
@@ -44,4 +45,19 @@ public class UiTests
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Assert.Equal("0.9 MB", RecordingText.Size(943_718));
     }
+
+    static List<string> ResxKeys(string file) =>
+        XDocument.Load(Path.Combine(RepoRoot(), "src", "Screenrecorder", "Resources", file)).Root!.Elements("data")
+            .Select(e => (string)e.Attribute("name")!).Order(StringComparer.Ordinal).ToList();
+
+    [Fact]
+    public void Area_label_shows_size_or_mode()
+    {
+        Assert.Equal("1280×720", RecordingText.Area(AreaMode.Region, new PixelRect(0, 0, 1280, 720)));
+        Assert.Equal(Strings.AllScreens, RecordingText.Area(AreaMode.AllScreens, default));
+        Assert.Equal(Strings.WindowShort, RecordingText.Area(AreaMode.Window, default));
+    }
+
+    [Fact]
+    public void German_and_English_have_the_same_strings() => Assert.Equal(ResxKeys("Strings.resx"), ResxKeys("Strings.de.resx"));
 }

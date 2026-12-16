@@ -24,7 +24,7 @@
             </Style>
 
             <!-- Own template instead of Fluent's: its hover/disabled boxes recolor the red record button and draw grey boxes -->
-            <Style x:Key="Cell" TargetType="Button">
+            <Style x:Key="Cell" TargetType="ButtonBase">
                 <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
@@ -35,7 +35,7 @@
                 <Setter Property="FocusVisualStyle" Value="{StaticResource DockFocus}" />
                 <Setter Property="Template">
                     <Setter.Value>
-                        <ControlTemplate TargetType="Button">
+                        <ControlTemplate TargetType="ButtonBase">
                             <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
                                 <Border x:Name="Wash" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}">
@@ -56,6 +56,18 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+            </Style>
+
+            <!-- Switch in the bar: on = surface plus a 3 px bottom stroke -->
+            <Style x:Key="ToggleCell" TargetType="ToggleButton" BasedOn="{StaticResource Cell}">
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                    <Trigger Property="IsChecked" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+                        <Setter Property="BorderThickness" Value="0,0,0,3" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
 
             <Style x:Key="RecordCell" TargetType="Button" BasedOn="{StaticResource Cell}">

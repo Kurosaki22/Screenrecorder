@@ -9,8 +9,11 @@
   <data name="Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Area" xml:space="preserve"><value>Area</value></data>
   <data name="Open" xml:space="preserve"><value>Open</value></data>
-  <data name="Codecs" xml:space="preserve"><value>Codecs</value></data>
   <data name="Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="Mic" xml:space="preserve"><value>Mic</value></data>
+  <data name="Level" xml:space="preserve"><value>Levels</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="WindowShort" xml:space="preserve"><value>Window</value></data>
   <data name="AllScreens" xml:space="preserve"><value>Full screen (all monitors)</value></data>
   <data name="PrimaryScreen" xml:space="preserve"><value>Primary screen</value></data>
   <data name="SecondaryScreen" xml:space="preserve"><value>Second screen</value></data>
@@ -56,8 +59,6 @@
   <data name="HotkeyHelp" xml:space="preserve"><value>Click a field and press the key you want (optionally with Ctrl, Alt, Shift). Delete or Backspace removes the hotkey.</value></data>
   <data name="HotkeyNone" xml:space="preserve"><value>not set</value></data>
   <data name="StatusIdle" xml:space="preserve"><value>idle</value></data>
-  <data name="StatusSystem" xml:space="preserve"><value>system</value></data>
-  <data name="StatusMic" xml:space="preserve"><value>mic</value></data>
   <data name="HotkeyDuplicate" xml:space="preserve"><value>The hotkey {0} is assigned more than once.</value></data>
   <data name="OutputFolder" xml:space="preserve"><value>Output folder:</value></data>
   <data name="FileName" xml:space="preserve"><value>File name:</value></data>

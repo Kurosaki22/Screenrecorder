@@ -9,8 +9,11 @@
   <data name="Stop" xml:space="preserve"><value>Stopp</value></data>
   <data name="Area" xml:space="preserve"><value>Bereich</value></data>
   <data name="Open" xml:space="preserve"><value>Öffnen</value></data>
-  <data name="Codecs" xml:space="preserve"><value>Codecs</value></data>
   <data name="Sound" xml:space="preserve"><value>Ton</value></data>
+  <data name="Mic" xml:space="preserve"><value>Mikro</value></data>
+  <data name="Level" xml:space="preserve"><value>Pegel</value></data>
+  <data name="Video" xml:space="preserve"><value>Video</value></data>
+  <data name="WindowShort" xml:space="preserve"><value>Fenster</value></data>
   <data name="AllScreens" xml:space="preserve"><value>Ganzer Bildschirm (alle Monitore)</value></data>
   <data name="PrimaryScreen" xml:space="preserve"><value>Hauptbildschirm</value></data>
   <data name="SecondaryScreen" xml:space="preserve"><value>Zweiter Bildschirm</value></data>
@@ -56,8 +59,6 @@
   <data name="HotkeyHelp" xml:space="preserve"><value>In ein Feld klicken und die gewünschte Taste drücken (optional mit Strg, Alt, Umschalt). Entf oder Rücktaste entfernt das Kürzel.</value></data>
   <data name="HotkeyNone" xml:space="preserve"><value>nicht belegt</value></data>
   <data name="StatusIdle" xml:space="preserve"><value>bereit</value></data>
-  <data name="StatusSystem" xml:space="preserve"><value>System</value></data>
-  <data name="StatusMic" xml:space="preserve"><value>Mikro</value></data>
   <data name="HotkeyDuplicate" xml:space="preserve"><value>Das Tastenkürzel {0} ist mehrfach vergeben.</value></data>
   <data name="OutputFolder" xml:space="preserve"><value>Ausgabepfad:</value></data>
   <data name="FileName" xml:space="preserve"><value>Dateiname:</value></data>
