@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
     CancellationTokenSource? countdown;
     Forms.NotifyIcon? tray;
     string? lastSaved, stopReason;
+    string PauseHotkey = "", AreaHotkey = "", ScreenshotHotkey = ""; // shown in tooltips and the area menu
 
     public MainWindow(Settings settings)
     {
@@ -43,12 +45,15 @@ public partial class MainWindow : Window
         systemChannel = new AudioChannel(settings.SystemGainDb);
         micChannel = new AudioChannel(settings.MicGainDb);
         InitializeComponent();
+        SourceInitialized += (_, _) => App.PaintCaption(this);
         statusTimer.Tick += (_, _) => UpdateStatus();
         Loaded += OnLoaded;
 
         Mixer.Bind(() => this.settings, systemChannel, micChannel);
         Mixer.SourcesChanged += UpdateIdleMeter;
         Mixer.SourcesChanged += RefreshReadout;
+        frame.LocationChanged += (_, _) => RefreshReadout();
+        frame.SizeChanged += (_, _) => RefreshReadout();
         RefreshReadout();
         MixerPopup.Opened += (_, _) =>
         {
@@ -79,6 +84,7 @@ public partial class MainWindow : Window
         frame.Region = OnScreen(settings.Region);
         if (settings.Area == AreaMode.Window) settings.Area = AreaMode.Region; // the window handle doesn't survive a restart
         ApplyAreaMode();
+        RefreshReadout();
         miniBar.PauseClicked += TogglePause;
         miniBar.StopClicked += ToggleRecording;
         CreateTray();
@@ -119,22 +125,19 @@ public partial class MainWindow : Window
     {
         UnregisterHotkeys();
         var taken = new List<string>();
-        foreach (var (id, text, hint) in new[]
+        string Register(int id, string text)
         {
-            (HotkeyRecordId, settings.HotkeyRecord, RecordHotkey),
-            (HotkeyPauseId, settings.HotkeyPause, PauseHotkey),
-            (HotkeySelectAreaId, settings.HotkeySelectArea, AreaHotkey),
-            (HotkeyScreenshotId, settings.HotkeyScreenshot, ScreenshotHotkey),
-        })
-        {
-            hint.Text = "";
-            if (!Hotkey.TryParse(text, out var modifiers, out var key)) continue;
+            if (!Hotkey.TryParse(text, out var modifiers, out var key)) return "";
             var (mod, vk) = Hotkey.ToWin32(modifiers, key);
-            if (Native.RegisterHotKey(Hwnd, id, mod, vk))
-                hint.Text = Hotkey.Format(modifiers, key);
-            else
-                taken.Add(Hotkey.Format(modifiers, key));
+            if (Native.RegisterHotKey(Hwnd, id, mod, vk)) return Hotkey.Format(modifiers, key);
+            taken.Add(Hotkey.Format(modifiers, key));
+            return "";
         }
+        RecordHotkey.Text = Register(HotkeyRecordId, settings.HotkeyRecord);
+        PauseHotkey = Register(HotkeyPauseId, settings.HotkeyPause);
+        AreaHotkey = Register(HotkeySelectAreaId, settings.HotkeySelectArea);
+        ScreenshotHotkey = Register(HotkeyScreenshotId, settings.HotkeyScreenshot);
+        UpdateTooltips();
         if (taken.Count > 0)
             MessageBox.Show(this, string.Format(Strings.HotkeyTaken, string.Join(", ", taken)), Title,
                 MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -326,8 +329,9 @@ public partial class MainWindow : Window
         RecordText.Text = on ? Strings.Stop : Strings.Record;
         // Pause stays visible (only disabled) so the window never changes size; status lives in the title.
         PauseButton.IsEnabled = on;
-        // Sound stays enabled: the mixer adjusts volume live during a recording.
-        AreaButton.IsEnabled = CodecsButton.IsEnabled = SettingsButton.IsEnabled = !on;
+        // Levels stays enabled: the mixer adjusts volume live during a recording. Sources are fixed at start.
+        AreaButton.IsEnabled = VideoButton.IsEnabled = SettingsButton.IsEnabled = !on;
+        SoundToggle.IsEnabled = MicToggle.IsEnabled = !on;
         frame.Recording = on;
         Mixer.SetRecording(on);
         UpdateIdleMeter();
@@ -351,6 +355,7 @@ public partial class MainWindow : Window
             RefreshReadout();
             PauseGlyph.Text = "";
             PauseText.Text = Strings.Pause;
+            UpdateTooltips();
             if (minimizedForRecording)
             {
                 minimizedForRecording = false;
@@ -368,6 +373,7 @@ public partial class MainWindow : Window
         PauseGlyph.Text = paused ? "" : "";
         PauseText.Text = paused ? Strings.Resume : Strings.Pause;
         frame.Paused = paused;
+        UpdateTooltips();
         UpdateStatus();
     }
 
@@ -380,20 +386,30 @@ public partial class MainWindow : Window
             ToggleRecording();
             return;
         }
-        var mb = session.BytesWritten / (1024.0 * 1024.0);
         var (dot, label) = session.IsPaused ? ("⏸ ", Strings.Paused) : ("● ", Strings.Recording);
-        var text = session.IsWaitingForFirstFrame && session.Elapsed > TimeSpan.FromSeconds(1)
-            ? Strings.WaitingForWindow
-            : $"{label} {session.Elapsed:hh\\:mm\\:ss} · {mb:0.0} MB";
+        var waiting = session.IsWaitingForFirstFrame && session.Elapsed > TimeSpan.FromSeconds(1) ? Strings.WaitingForWindow : null;
+        var text = waiting ?? $"{label} {RecordingText.Time(session.Elapsed)} · {RecordingText.Size(session.BytesWritten)}";
         Title = dot + text;
         StateValue.Text = text;
         StateValue.SetResourceReference(TextElement.ForegroundProperty, session.IsPaused ? "WarnBrush" : "RecordTextBrush");
         if (tray is not null) tray.Text = (dot + text)[..Math.Min(127, dot.Length + text.Length)]; // NotifyIcon allows 127 chars
-        miniBar.Update(text, session.IsPaused,
-            WithHotkey(session.IsPaused ? Strings.Resume : Strings.Pause, PauseHotkey.Text), WithHotkey(Strings.Stop, RecordHotkey.Text));
+        miniBar.Update(session.IsPaused, session.Elapsed, session.BytesWritten, waiting,
+            WithHotkey(session.IsPaused ? Strings.Resume : Strings.Pause, PauseHotkey), WithHotkey(Strings.Stop, RecordHotkey.Text));
     }
 
     static string WithHotkey(string label, string hotkey) => hotkey == "" ? label : $"{label} ({hotkey})";
+
+    /// <summary>Tooltips carry the hotkeys; Record and Pause also change their accessible name with their label.</summary>
+    void UpdateTooltips()
+    {
+        AreaButton.ToolTip = WithHotkey(Strings.Area, AreaHotkey);
+        ScreenshotButton.ToolTip = WithHotkey(Strings.Screenshot, ScreenshotHotkey);
+        PauseButton.ToolTip = WithHotkey(PauseText.Text, PauseHotkey);
+        RecordButton.ToolTip = WithHotkey(RecordText.Text, RecordHotkey.Text);
+        AutomationProperties.SetName(PauseButton, PauseText.Text);
+        AutomationProperties.SetName(RecordButton, RecordText.Text);
+        RecordHotkey.Visibility = RecordHotkey.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     /// <summary>Why the running recording must stop now: drive nearly full, or a time/size limit reached.</summary>
     string? LimitReached()
@@ -530,7 +546,7 @@ public partial class MainWindow : Window
         items.Add(Item(Strings.RecordWindow, SelectWindow, settings.Area == AreaMode.Window, enabled: graphicsCapture));
         items.Add(new Separator());
         var select = Item(Strings.SelectArea, SelectArea);
-        select.InputGestureText = AreaHotkey.Text;
+        select.InputGestureText = AreaHotkey;
         items.Add(select);
         items.Add(Item(Strings.ResizeArea, () =>
         {
@@ -550,6 +566,7 @@ public partial class MainWindow : Window
     {
         settings.Area = mode;
         ApplyAreaMode();
+        RefreshReadout();
     }
 
     void SetRegionSize(string text)
@@ -602,7 +619,7 @@ public partial class MainWindow : Window
         }).Distinct().ToList();
     }
 
-    void Codecs_Click(object sender, RoutedEventArgs e)
+    void Video_Click(object sender, RoutedEventArgs e)
     {
         var items = new List<object>();
         if (encoders is null)
@@ -614,10 +631,35 @@ public partial class MainWindow : Window
                 items.Add(Item(group.Key, () => { }, enabled: false));
                 items.AddRange(group.Select(x => Item(x.Label, () => { settings.Encoder = x.Name; RefreshReadout(); }, x.Name == settings.Encoder)));
             }
-        ShowMenu(CodecsButton, items); // frame rate lives in Settings > Recording
+        ShowMenu(VideoButton, items); // frame rate lives in Settings > Recording
     }
 
-    void Sound_Click(object sender, RoutedEventArgs e) => MixerPopup.IsOpen = true;
+    void Level_Click(object sender, RoutedEventArgs e) => MixerPopup.IsOpen = true;
+
+    // Checked/Unchecked, not Click: UI Automation's Toggle() raises no Click. Each reads only its own toggle because
+    // RefreshReadout sets them one at a time; the early return also ends the echo from RefreshReadout.
+    void Sound_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = SoundToggle.IsChecked == true;
+        if (settings.SystemAudio == on) return;
+        settings.SystemAudio = on;
+        ApplySources();
+    }
+
+    void Mic_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = MicToggle.IsChecked == true;
+        if (settings.Microphone == on) return;
+        settings.Microphone = on;
+        ApplySources();
+    }
+
+    void ApplySources()
+    {
+        Mixer.SetSources(settings.SystemAudio, settings.Microphone);
+        UpdateIdleMeter();
+        RefreshReadout();
+    }
 
     /// <summary>
     /// While the mixer is open and nothing records, a meter-only capture feeds the level bars; during a recording
@@ -653,22 +695,19 @@ public partial class MainWindow : Window
         RegisterHotkeys();
     }
 
-    /// <summary>Status bar: state, frame rate and encoder, and which audio sources are on (off = dimmed and struck through).</summary>
+    /// <summary>Source toggles and info line: state, area, frame rate and encoder.</summary>
     void RefreshReadout()
     {
+        SoundToggle.IsChecked = settings.SystemAudio;
+        MicToggle.IsChecked = settings.Microphone;
+        // Before the frame is first shown it has no handle and no meaningful position yet.
+        var region = new WindowInteropHelper(frame).Handle == IntPtr.Zero ? settings.Region : frame.Region;
+        AreaValue.Text = RecordingText.Area(settings.Area, region);
         VideoValue.Text = $"{settings.Fps} fps · {settings.Encoder}";
-        SetSource(SystemValue, settings.SystemAudio);
-        SetSource(MicValue, settings.Microphone);
         if (session is null)
         {
             StateValue.Text = Strings.StatusIdle;
             StateValue.SetResourceReference(TextElement.ForegroundProperty, "InkBrush");
         }
-    }
-
-    static void SetSource(System.Windows.Documents.Run run, bool on)
-    {
-        run.TextDecorations = on ? null : TextDecorations.Strikethrough;
-        run.SetResourceReference(TextElement.ForegroundProperty, on ? "InkBrush" : "InkMutedBrush");
     }
 }

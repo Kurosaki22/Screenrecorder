@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using Microsoft.Win32;
 
 namespace Screenrecorder;
@@ -35,9 +37,16 @@ public partial class App : Application
         // Found by source: ThemeMode may add its own dictionaries to the same list.
         var dictionaries = Current.Resources.MergedDictionaries;
         var palette = dictionaries.First(d => d.Source?.OriginalString.StartsWith("Themes/") == true);
-        dictionaries[dictionaries.IndexOf(palette)] =
-            new ResourceDictionary { Source = new Uri(light ? "Themes/Light.xaml" : "Themes/Dark.xaml", UriKind.Relative) };
+        // Appended last so it wins over Fluent's dictionary.
+        dictionaries.Remove(palette);
+        dictionaries.Add(new ResourceDictionary { Source = new Uri(light ? "Themes/Light.xaml" : "Themes/Dark.xaml", UriKind.Relative) });
+        foreach (var window in Current.Windows.OfType<Window>().Where(w => w.WindowStyle != WindowStyle.None))
+            PaintCaption(window);
     }
+
+    /// <summary>Title bar in the palette's window colour.</summary>
+    public static void PaintCaption(Window window) => Native.SetCaptionColors(new WindowInteropHelper(window).Handle,
+        ((SolidColorBrush)window.FindResource("GroundBrush")).Color, ((SolidColorBrush)window.FindResource("InkBrush")).Color);
 
     static bool SystemUsesLightTheme() =>
         Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0) is 1;

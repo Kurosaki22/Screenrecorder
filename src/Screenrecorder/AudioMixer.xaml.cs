@@ -74,6 +74,13 @@ public partial class AudioMixer : UserControl
         foreach (var row in rows) row.Box.IsEnabled = !recording;
     }
 
+    /// <summary>Mirrors the main window's source toggles; raises no Click, so nothing loops back.</summary>
+    public void SetSources(bool system, bool mic)
+    {
+        rows[0].Box.IsChecked = system;
+        rows[1].Box.IsChecked = mic;
+    }
+
     public void Start() => timer.Start();
 
     public void Stop()

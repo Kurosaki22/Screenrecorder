@@ -51,8 +51,9 @@
 
         <!-- One page per category; Categories_SelectionChanged shows the matching child. -->
         <Grid x:Name="Pages" Grid.Column="2">
+            <!-- Right margin on each page: the Fluent scrollbar floats over the content -->
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="{x:Static res:Strings.Quality}" Style="{StaticResource Header}" />
                 <DockPanel>
                     <TextBlock x:Name="QualityValue" Style="{StaticResource Mono}" DockPanel.Dock="Right" Width="48" TextAlignment="Right"
@@ -75,7 +76,7 @@
                 <StackPanel Margin="24,8,0,0" IsEnabled="{Binding IsChecked, ElementName=ClickHighlightBox}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{x:Static res:Strings.ClickColor}" Width="206" VerticalAlignment="Center" />
-                        <Button x:Name="ClickColorButton" Width="100" Height="28" Click="ClickColor_Click" Style="{StaticResource ActionButton}" />
+                        <Button x:Name="ClickColorButton" Height="28" Click="ClickColor_Click" Style="{StaticResource ActionButton}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock Text="{x:Static res:Strings.ClickSize}" Width="206" VerticalAlignment="Center" />
@@ -104,7 +105,7 @@
             </ScrollViewer>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-            <StackPanel>
+            <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="{x:Static res:Strings.CategoryHotkeys}" Style="{StaticResource Header}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -139,7 +140,7 @@
             </ScrollViewer>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-            <StackPanel>
+            <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="{x:Static res:Strings.OutputFolder}" Margin="0,0,0,4" />
                 <DockPanel>
                     <Button Content="…" DockPanel.Dock="Right" Width="44" MinWidth="44" Margin="8,0,0,0" Style="{StaticResource ActionButton}" Click="BrowseFolder_Click" />
@@ -159,7 +160,7 @@
             </ScrollViewer>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-            <StackPanel>
+            <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="{x:Static res:Strings.Language}" Style="{StaticResource Header}" />
                 <ComboBox x:Name="LanguageBox" Width="240" HorizontalAlignment="Left" />
                 <TextBlock Text="{x:Static res:Strings.RestartHint}" Style="{StaticResource Hint}" Margin="0,8,0,0" />

@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/main-window.png" alt="Screenrecorder main window in dark mode: a row of flat buttons (Record in red, Pause, Screenshot, Area, Codecs, Sound, Open, Settings) with their hotkeys, and a status bar showing status idle, video 60 fps with the encoder, and the active audio sources" width="100%">
+  <img src="docs/screenshots/main-window.png" alt="Screenrecorder main window in dark mode: a row of flat buttons (Area, Sound, Mic, Levels, Video, Screenshot, Pause, Open, Settings and Record in red), and a status bar showing status idle, the area size, 60 fps and the encoder" width="100%">
 </p>
 
 ## What is it?
@@ -31,7 +31,7 @@ common job well:
 It is a single `.exe`, needs no installer, and finds a working encoder on its own.
 
 > Red always means "record": the Record button, the frame while recording, the status bar. Everything else is
-> neutral graphite (dark) or paper (light). The status bar under the buttons shows the current settings at a glance.
+> medium grey (dark) or paper (light). The status bar under the buttons shows the current settings at a glance.
 
 ## Features
 
@@ -40,9 +40,9 @@ It is a single `.exe`, needs no installer, and finds a working encoder on its ow
 | **Area** | Movable frame with presets (YouTube 720p/1080p, 16:9, 4:3), custom sizes, drag to select, primary screen, second screen or the full desktop. |
 | **Select area** | Suggests the window or window part under the mouse while hovering (e.g. the page area in a browser); click to accept, drag to draw freely. |
 | **Record a window** | Records one specific window, even if it is moved or covered. Windows delivers the first frame only once something changes; until then the control bar says "Waiting for a picture". |
-| **Codecs** | H.264, H.265 and AV1 via NVENC, Quick Sync, AMF, Windows Media Foundation, or SVT-AV1 on the CPU. Every encoder is test-encoded at startup; only what works on your machine is shown. |
+| **Video** | H.264, H.265 and AV1 via NVENC, Quick Sync, AMF, Windows Media Foundation, or SVT-AV1 on the CPU. Every encoder is test-encoded at startup; only what works on your machine is shown. |
 | **Sound** | System sound (WASAPI loopback) and microphone, mixed, stored as Opus. |
-| **Audio mixer** | On/off per source, level meter (green, yellow, red) and volume from −40 to **+12 dB (400 %)**. Adjustable while recording; double-click a slider to reset it. |
+| **Audio mixer** | On/off per source, level meter (neutral, amber, red) and volume from −40 to **+12 dB (400 %)**. Volume is adjustable while recording (sources cannot be switched on or off then); double-click a slider to reset it. |
 | **Pause** | Pause and resume; the result is still a single file. |
 | **Screenshot** | PNG to the output folder and the clipboard. |
 | **Crash-safe** | The MP4 is written in fragments; after a crash everything except the last ~2 s stays playable. Free disk space is checked before and during recording. |
@@ -50,7 +50,7 @@ It is a single `.exe`, needs no installer, and finds a working encoder on its ow
 | **Click highlight** | Optional ring around the pointer while a mouse button is held; color, size and fade-out time are configurable. Not shown when recording a single window. |
 | **While recording** | Elapsed time and file size in the window and title bar. A small control bar (time, size, pause, stop) sits at the corner of the frame and is never recorded. The frame is red while recording and orange while paused. |
 | **Tray and notices** | Tray icon with a menu and a Windows notification after every recording or screenshot; a click opens the folder with the file selected. |
-| **Global hotkeys** | Defaults: `F2` start/stop, `F3` pause/resume, `F4` select area, `F8` screenshot. Configurable in Settings; the current key is shown under each button. |
+| **Global hotkeys** | Defaults: `F2` start/stop, `F3` pause/resume, `F4` select area, `F8` screenshot. Configurable in Settings; the current key is shown on the Record button and in the tooltips. |
 | **Light and dark theme** | Windows setting, Light or Dark; the window follows the system live. |
 | **Languages** | English and German. |
 
@@ -60,7 +60,7 @@ It is a single `.exe`, needs no installer, and finds a working encoder on its ow
 
 1. Start `Screenrecorder.exe`. The frame shows the area; drag it or pick a preset under **Area**.
 2. Press **Record** (or `F2`). Press it again to stop; the notification opens the folder.
-3. **Sound** opens the mixer: choose system sound, microphone or both and set the levels.
+3. **Sound** and **Mic** switch the sources on or off; **Levels** opens the mixer to set their volume.
 4. **Settings** has quality, frame rate, hotkeys, output folder, file name and theme.
 
 Default output: `%USERPROFILE%\Videos\Screenrecorder\Recording_YYYY_MM_DD_hh_mm_ss_zzz.mp4`
@@ -91,7 +91,7 @@ Default output: `%USERPROFILE%\Videos\Screenrecorder\Recording_YYYY_MM_DD_hh_mm_
 2. **Fallbacks:** without gfxcapture in ffmpeg it uses Desktop Duplication. Without a Direct3D 11 device at all
    (for example in a virtual machine) it uses GDI capture. An area spanning several monitors also uses GDI,
    with more CPU load.
-3. **Encode:** the encoder chosen under **Codecs** runs on the GPU where possible.
+3. **Encode:** the encoder chosen under **Video** runs on the GPU where possible.
 4. **Audio:** system sound and microphone are captured with WASAPI, mixed with your levels and muxed as Opus.
 
 ## Requirements

@@ -15,8 +15,11 @@ public static class Strings
     public static string Stop => Get();
     public static string Area => Get();
     public static string Open => Get();
-    public static string Codecs => Get();
     public static string Sound => Get();
+    public static string Mic => Get();
+    public static string Level => Get();
+    public static string Video => Get();
+    public static string WindowShort => Get();
     public static string AllScreens => Get();
     public static string PrimaryScreen => Get();
     public static string SecondaryScreen => Get();
@@ -62,8 +65,6 @@ public static class Strings
     public static string HotkeyHelp => Get();
     public static string HotkeyNone => Get();
     public static string StatusIdle => Get();
-    public static string StatusSystem => Get();
-    public static string StatusMic => Get();
     public static string HotkeyDuplicate => Get();
     public static string OutputFolder => Get();
     public static string FileName => Get();

@@ -61,6 +61,19 @@ public static class Native
         return new PixelRect(info.Work.Left, info.Work.Top, info.Work.Right - info.Work.Left, info.Work.Bottom - info.Work.Top);
     }
 
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hWnd, int attribute, ref int value, int size);
+
+    /// <summary>Title bar background and text colour. Windows 11 only; Windows 10 rejects both, so the result is ignored.</summary>
+    public static void SetCaptionColors(IntPtr hwnd, System.Windows.Media.Color caption, System.Windows.Media.Color text)
+    {
+        const int DWMWA_CAPTION_COLOR = 35, DWMWA_TEXT_COLOR = 36;
+        int background = ColorRef(caption), foreground = ColorRef(text);
+        DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref background, sizeof(int));
+        DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, ref foreground, sizeof(int));
+
+        static int ColorRef(System.Windows.Media.Color c) => c.R | c.G << 8 | c.B << 16; // 0x00BBGGRR
+    }
+
     [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint vk);
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hWnd);
